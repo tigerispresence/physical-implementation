@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 ko_missing.json
+old_versions/
