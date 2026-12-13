@@ -5,8 +5,8 @@ import sys, os, json, runpy
 args = [a for a in sys.argv[1:] if a != "--collect"]; collect = "--collect" in sys.argv
 if len(args) < 2: sys.exit(__doc__)
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import flowlib_v10 as F
-sys.modules["flowlib_v9"] = F
+import flowlib_v11 as F
+sys.modules["flowlib_v9"] = sys.modules["flowlib_v10"] = F
 F.KO = json.load(open(os.path.join(here, "ko_terms.json"), encoding="utf-8")) if os.path.exists(os.path.join(here, "ko_terms.json")) else {}
 F.RULES[:] = json.load(open(os.path.join(here, "ko_rules.json"), encoding="utf-8")) if os.path.exists(os.path.join(here, "ko_rules.json")) else []
 if collect:

@@ -1,4 +1,5 @@
 """Shared drawing code for the phase plans and the template (Visio + PowerPoint).
+v11: handoff option "path": (t0, y, t1) leaves the sender at week t0 (top or bottom), runs at height y, enters the receiver at week t1.
 v10: optional Korean copy. Set KO to a dict (English -> Korean) before drawing: titles, subtitles and table pages are translated; timeline pages keep their English chart text."""
 import sys, math, os
 sys.dont_write_bytecode = True
@@ -114,6 +115,10 @@ def chart(T, links, hand, reps, tx, gap, unit, start=(), drops=(), reject=None, 
             up = B.y > A.y; pa, pb = pin(A, x, up), pin(B, x, not up)
             if o.get("both"): k["begin_arrow"] = 4
             line(S, A, B, [PT(A,pa), PT(B,pb)], pa, pb, **k)
+        elif o.get("path"):
+            t0, yy, t1 = o["path"]; x, x1 = tx(t0), tx(t1)
+            pa, pb = pin(A, x, yy > A.y), pin(B, x1, B.y < yy)
+            line(S, A, B, [PT(A,pa), (x,yy), (x1,yy), PT(B,pb)], pa, pb, **k)
         elif o.get("out"):
             pa = pin(A, x, True); line(S, A, B, [PT(A,pa), (x,B.y), PT(B,0)], pa, 0, **k)
         elif o.get("into"):

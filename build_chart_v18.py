@@ -1,10 +1,10 @@
-"""RTL / FE / DFT / BE flow template -> Visio + PowerPoint.
-   /Users/youngkyulee/Downloads/_parser/visio-mcp/.venv/bin/python -B build_chart_v17.py <new file name, no extension>
+"""RTL / FE / DFT / BE flow template (v18: connector lines rerouted so none runs along a loop frame or over a box) -> Visio + PowerPoint.
+   /Users/youngkyulee/Downloads/_parser/visio-mcp/.venv/bin/python -B build_chart_v18.py <new file name, no extension>
 Weeks and round counts are placeholders."""
 import sys
 if len(sys.argv) != 2: sys.exit(__doc__)
-from flowlib_v9 import *
-import flowlib_v9 as F
+from flowlib_v11 import *
+import flowlib_v11 as F
 F.OWN.update(lsim="RTL", vec2="RTL")
 T = {"tb":(0,5,8.5,"Verif. plan,\ntestbench"),"sim":(0,9.5,20,"RTL simulation / coverage closure"),"gls":(0,32,34.5,"Gate\nsim"),"sdf":(0,40.9,43.3,"SDF sim\n(interim)"),"sdf2":(0,47.7,50.1,"SDF sim\n(final)"),
  "spec":(1,0,4,"Spec, micro-\narchitecture"),"rtl":(1,5,12,"RTL coding"),"lint":(1,13,16,"Lint / CDC\n/ RDC"),"fix":(1,17,20,"RTL fix"),"feco":(1,32,34.5,"Func.\nECO"),
@@ -16,7 +16,7 @@ T = {"tb":(0,5,8.5,"Verif. plan,\ntestbench"),"sim":(0,9.5,20,"RTL simulation / 
  "pv":(7,39,46,"DRC / LVS\n/ ANT"),"gds":(7,46.35,47.5,"3 h"),"pvs":(7,47.7,49.9,"PV, EM\n/ IR"),"tap":(7,53.9,55.8,"Tape-\nout"),
  "targets":(9,0,4,"Timing, I/O +\nclock skew"),"cr1":(9,22.8,25.2,"Trial\nreview"),"cr2":(9,34,46,"Customer reviews each round"),"cr3":(9,51.8,53.4,"Final\nOK?")}
 links=[("spec","rtl"),("spec","tb"),("tb","sim"),("rtl","lint"),("lint","fix"),("sdc","tsyn"),("darch","dins"),("stitch","atpg"),("rst","atpg2"),("atpg2","dsim"),("pdk","tfp"),("tfp","tpr"),("lopt","ffp"),("ffp","pnr",{"into":1,"e":32.9}),("gls","feco",{"v":1}),("lec","eco"),
- ("pnr","teco"),("sk","sta"),("pnr","pv",{"e":37.9}),("pv","gds"),("gds","pvs"),("pvs","tap"),("pnr","lsdf",{"e":37.9}),("lir","lfix"),("lfix","lir2"),("lir2","gds",{"e":46.2}),("ir2","tap",{"e":53.85})]
+ ("pnr","teco"),("sk","sta"),("pnr","pv",{"e":37.79}),("pv","gds"),("gds","pvs"),("pvs","tap"),("pnr","lsdf",{"e":37.79}),("lir","lfix"),("lfix","lir2"),("lir2","gds",{"into":1,"e":46.92}),("ir2","tap",{"e":53.85})]
 H_ = [("spec",["sdc","darch"],2,"Spec","Design spec, clock / reset list, DFT needs",{"e":4.3},"Clock and reset list reviewed"),
  ("spec",["pdk"],4,"Macro list","IP and macro list, area and I/O estimate",{"e":4.3,"l":(-.06,0)},"All macros named with sizes"),
  ("targets",["sdc"],9,"Targets","Timing margins, skew limits and conditions",{"e":4.8},"Skew limit for every clock and I/O channel"),
@@ -30,22 +30,22 @@ H_ = [("spec",["sdc","darch"],2,"Spec","Design spec, clock / reset list, DFT nee
  ("fsdc",["lopt"],3,"SDC v1.0","SDC v1.0: functional, scan, I/O skew",{"e":25.6},"SDC checks clean"),
  ("cr1",["lopt"],9,"Trial OK","Customer comments on trial timing",{"e":25.6},"Comments answered"),
  ("lopt",["stitch"],4,"Opt","Logic-opt netlist for scan stitching",{"e":28.7,"l":(-.06,.24)},"No black boxes, DFT IP included"),
- ("stitch",["pnr"],4,"Scan","Scan-stitched netlist, scan DEF",{"l":(.24,-.2),"e":31.7},"Scan rules clean, chains traced"),
- ("stitch",["lec"],3,"SDC","Scan shift / capture constraints",{"e":31.7,"l":(-.1,0)},"Covers shift and capture"),
- ("stitch",["gls"],2,"Netlist","Scan-stitched netlist",{"e":31.7,"l":(-.1,0)},"LEC pass before results are used"),
- ("sk",["cr2"],7.5,"Reports","Timing, clock + I/O skew, each round",{"v":1,"x":33.6,"l":(-.24,0),"kind":"round","ready":34},"Same report format every round"),
+ ("stitch",["pnr"],4,"Scan","Scan-stitched netlist, scan DEF",{"l":(.24,-.2),"e":31.52},"Scan rules clean, chains traced"),
+ ("stitch",["lec"],3,"SDC","Scan shift / capture constraints",{"e":31.52,"l":(-.1,0)},"Covers shift and capture"),
+ ("stitch",["gls"],2,"Netlist","Scan-stitched netlist",{"e":31.52,"l":(-.1,0)},"LEC pass before results are used"),
+ ("sk",["cr2"],7.5,"Reports","Timing, clock + I/O skew, each round",{"path":(33.6,YTOP-RH*8.85,34.3),"l":(-.24,0),"kind":"round","ready":34},"Same report format every round"),
  ("cr2",["sk"],7.5,"Margins","Customer changes: uncertainty, derates, skew conditions",{"l":(-.06,-.25),"v":1,"x":36.7,"kind":"round","ready":35},"FE updates SDC; approved in writing"),
  ("pnr",["sk"],6,"SPEF","Netlist and SPEF out, skew result back",{"v":1,"both":1,"x":33.8,"l":(.07,0),"kind":"round","ready":33},"All corners extracted"),
  ("teco",["sta"],6,"SPEF","Netlist and SPEF, each ECO round",{"v":1,"x":43.85,"bx":-.27,"l":(.07,0),"kind":"round","ready":39.8},"All corners extracted"),
  ("sta",["teco"],6,"ECO","Timing ECO script, each ECO round",{"v":1,"x":40.2,"bx":-.27,"l":(.07,0),"kind":"round","ready":38.8},"Script tested on the latest database"),
- ("sta",["gds"],7,"","Timing is clean",{"e":46.2},"All corners and test modes clean, I/O skew met"),
+ ("sta",["gds"],7,"","Timing is clean",{"into":1,"e":46.92},"All corners and test modes clean, I/O skew met"),
  ("gds",["fin"],7,"","Final netlist and SPEF",{},"Extracted from the merged layout"),
  ("feco",["eco"],2,"Patch","RTL patch and list of ECO changes",{"e":34.85},"Re-simulated and approved"),
  ("atpg",["feco"],3,"Coverage","Test coverage report, RTL changes needed",{"v":1,"x":33.75,"l":(.215,0),"kind":"round","ready":34.2},"Coverage target agreed"),
  ("eco",["rst"],3,"","ECO netlist for re-stitch",{"into":1,"e":38.0},"LEC pass"),
- ("rst",["teco"],4.5,"ECO","Re-stitched ECO netlist, scan DEF",{"into":1,"e":39.0,"l":(-.24,0),"also":["atpg2"],"ready":38.9},"All chains traced, LEC pass"),
- ("teco",["sdf"],2,"SDF","Netlist and SDF after ECO round 1",{"out":1,"e":40.7},"All corners, no annotation errors"),
- ("teco",["dsim"],4,"SDF","Netlist and SDF after ECO round 1",{"l":(.06,-.2),"out":1,"e":40.7},"Shift and capture corners covered"),
+ ("rst",["teco"],4.5,"ECO","Re-stitched ECO netlist, scan DEF",{"v":1,"x":38.4,"l":(-.24,0),"also":["atpg2"],"ready":38.9},"All chains traced, LEC pass"),
+ ("teco",["sdf"],2,"SDF","Netlist and SDF after ECO round 1",{"path":(43.8,YTOP-RH*1.4,42.1),"ready":40.7},"All corners, no annotation errors"),
+ ("teco",["dsim"],4,"SDF","Netlist and SDF after ECO round 1",{"l":(-.06,-.2),"v":1,"x":41.2,"ready":40.7},"Shift and capture corners covered"),
  ("lsdf",["lsim"],9,"","Netlist and SDF, for IR vectors",{},"All corners, no annotation errors"),
  ("lsim",["lir"],9,"","Simulation vectors (VCD)",{},"Covers peak-power activity"),
  ("gds",["sdf2","vec2"],2,"SDF","Final netlist and SDF",{"e":47.6},"Extracted from the merged layout"),
