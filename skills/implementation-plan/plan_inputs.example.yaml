@@ -1,0 +1,69 @@
+# Inputs for one deliverable. Values shown are the reference project's. Mark anything not given by the user as an estimate.
+deliverable: phase_plan          # template | phase_plan | option_plan | single_phase | customer_copy | korean_copy
+base_name: Three_Phase_3Week_Plan
+version: 19                      # new file = <base_name>_v<version>; never overwrite
+copies: [internal, customer, kr, customer_kr]
+
+project:
+  name: "<name>"
+  process: "<node>"
+  design: "small, timing sensitive, strict clock and I/O skew"
+
+calendar:
+  working_days_per_week: 5       # weekends not counted
+  weekend_work: under_discussion # none | approved | under_discussion
+
+phases:                          # in order; back to back
+  - name: Initial
+    weeks: 3
+    rtl_in: v0.5
+    goal: "Prove the floorplan, clock tree, I/O paths and flow; first trial timing"
+    reserve_days: 0
+  - name: Stable
+    weeks: 3
+    rtl_in: v0.9
+    goal: "Nearly clean on RTL v0.9; CTS trial of v1.0; lock floorplan, I/O and CTS"
+    reserve_days: 0
+  - name: Final
+    weeks: 3
+    rtl_in: v1.0 (frozen)
+    goal: "Signoff-clean tapeout on RTL v1.0, approved by the customer"
+    reserve_days: 0
+
+fixed_runtimes:                  # facts
+  pnr_run_hours: 24              # placement -> route-opt, run overnight
+  pnr_window_days: 4             # run + checks, as drawn
+  fill_merge_extract_hours: 3    # drawn as 0.5 day, labelled "3 h"
+
+estimates:
+  eco_round_days: {Initial: 1.5, Stable: 1.5, Final: 1.25}
+  ir_loop_days: {sdf: 0.5, sim_vectors: 1, dynamic_ir: 1, pnr_fix: 1, ir_recheck: 1}
+  new_vectors_extra_days: 1.5    # very likely needed for the recheck
+  customer_reply_days: 1
+  signoff_days: 2
+  customer_acceptance_days: 1
+  tapeout_package_days: 1
+
+rounds:                          # xN per phase; script reports "k fits" if the window is short
+  timing_eco: {Initial: 2, Stable: 3, Final: "3 timing + 1 IR fix"}
+  pnr_skew: {Initial: 2, Stable: 2, Final: 2}
+  drc_lvs: {Initial: 2, Stable: 3, Final: 3}
+  customer_round_reviews: {Initial: 4, Stable: 5, Final: 6}
+  ir_loop: "1 fits"
+
+teams:
+  lanes: [RTL, FE, DFT, BE, Customer]
+  fe_owns: [STA, timing ECO script, SDC (single owner), LEC]
+  be_owns: [logic opt (replaces FE final synthesis), P&R, run ECO script, PV, IR loop runs]
+  dft_owns: [DFT IP RTL, scan stitch, re-stitch, ATPG, DFT SDF sim]
+  rtl_owns: [RTL, sims, post-layout sim vectors]
+
+customer:
+  reviews_every_round: true
+  may_change: [clock uncertainty, derates, skew boundary conditions]
+  cutoffs: {clock_tree_skew: "Stable review", io_skew: "Final day 6", margins: "Final day 9"}
+  disclose_full_overrun: true
+
+korean:
+  translate: [titles, subtitles, legend notes, tables]
+  keep_english: [timeline chart text, technical terms]

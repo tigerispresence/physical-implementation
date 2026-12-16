@@ -16,3 +16,5 @@ Build (needs the local visio-mcp environment; paths in the scripts point to it):
 
 All durations, round counts and risk sizes are estimates. Only the final versions are kept here; older numbered versions were removed.
 `.claude/` holds the chart reviewer agents and the `/review-charts` skill.
+
+Skills: `skills/` holds SKILL.md instructions (main skill `implementation-plan`, plus `visio-chart`, `pptx-export`, `korean-copy`, `chart-review`) that let another AI tool build similar plans. They include a stand-alone .vsdx writer and run the build scripts without the visio-mcp environment; see `skills/README.md`.
